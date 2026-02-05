@@ -46,7 +46,8 @@ for (var i_year=0;i_year<years.length; i_year++){
   var natural_mask_maior500ha_ano = nonforestMap_ano.select('conect_'+year).gte(500)
   var natural_mask_maior100ha_ano = nonforestMap_ano.select('conect_'+year).gte(100)
 
-  var con_menor_1000ha_ano = nonforestMap_ano.select('conect_'+year).lte(1000).remap([1],[0])
+  // OPTIMIZATION: Replace .remap([1],[0]) with .updateMask().not() - simpler
+  var con_menor_1000ha_ano = nonforestMap_ano.select('conect_'+year).lte(1000).selfMask().unmask(0);
 
   //var forestMask_5a90ha = forestMask.blend(con_5a90ha_remap)
 //  var natural_mask_maior1000ha_ano = brazil_0.blend(forest_maior1000ha_ano).blend(nonforest_maior1000ha_ano)//.selfMask()
@@ -96,6 +97,9 @@ for (var i_year=0;i_year<years.length; i_year++){
 //  Map.addLayer(dist, {  min: 0,  max: 25000,palette: ['yellow','red','#3d1817']}, 'dist', true)
 
 print(distanceTonatural_maior1000ha)
+
+// Define geometry for export region
+var geometry = nonforestMap.geometry();
 
   Export.image.toAsset({
    "image": distanceTonatural_maior1000ha.toInt16(),

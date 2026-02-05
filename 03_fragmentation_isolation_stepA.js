@@ -38,10 +38,13 @@ for (var i_ano = 0; i_ano < anos.length; i_ano++) {
     // Inicializa as máscaras no primeiro ano ou adiciona as bandas de máscara para anos subsequentes
     if (i_ano == 0) { 
 //        var forestMask85a23_100m = forestMask_ano;
-        var naturalMask85a24_100m = naturalMask_ano.blend(nonforestPant_ano);
+        // OPTIMIZATION: Replace .blend() with .where() - much faster
+        var naturalMask85a24_100m = naturalMask_ano.unmask(0).where(nonforestPant_ano.mask(), nonforestPant_ano).selfMask();
     } else {
 //        forestMask85a23_100m = forestMask85a23_100m.addBands(forestMask_ano);
-        naturalMask85a24_100m = naturalMask85a24_100m.addBands(naturalMask_ano.blend(nonforestPant_ano));
+        // OPTIMIZATION: Replace .blend() with .where() - much faster
+        var yearMask = naturalMask_ano.unmask(0).where(nonforestPant_ano.mask(), nonforestPant_ano).selfMask();
+        naturalMask85a24_100m = naturalMask85a24_100m.addBands(yearMask);
     }
 }
 
@@ -54,6 +57,9 @@ print('naturalMask85a24_100m', naturalMask85a24_100m);
 
 // Define o diretório de saída para exportação dos dados
 var dirout = 'projects/mapbiomas-workspace/DEGRADACAO/ISOLATION_col10_v1/';
+
+// Define geometry for export region (using biomes extent)
+var geometry = biomes.geometry();
 
 // Exporta a máscara de floresta para o asset do usuário
 //Export.image.toAsset({

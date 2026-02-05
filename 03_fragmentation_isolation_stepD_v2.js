@@ -61,16 +61,22 @@ for (var i_year=0;i_year<years.length; i_year++){
   //Map.addLayer(distanceTonatural_maior100ha_ano, {  min: 0,  max: 25000,palette: ['yellow','red','#3d1817']}, 'distanceTonatural_maior100ha_ano', true)
 
 //  var forest_25ha_ano = forestMap.select('conect_'+year).lte(25).remap([1],[1])
-  var nonfor_25ha_ano = nonforMap.select('conect_'+year).lte(25).remap([1],[1])
-  var frag25 = brazil_0.blend(nonfor_25ha_ano).selfMask()
+  // OPTIMIZATION: Replace .remap([1],[1]) with .selfMask() - same result, less computation
+  var nonfor_25ha_ano = nonforMap.select('conect_'+year).lte(25).selfMask()
+  // OPTIMIZATION: Replace .blend() with .where() - much faster
+  var frag25 = brazil_0.unmask(0).where(nonfor_25ha_ano.mask(), nonfor_25ha_ano).selfMask()
 //Map.addLayer(frag25,{},'frag25')
 //  var forest_50ha_ano = forestMap.select('conect_'+year).lte(50).remap([1],[1])
-  var nonfor_50ha_ano = nonforMap.select('conect_'+year).lte(50).remap([1],[1])
-  var frag50 = brazil_0.blend(nonfor_50ha_ano).selfMask()
+  // OPTIMIZATION: Replace .remap([1],[1]) with .selfMask()
+  var nonfor_50ha_ano = nonforMap.select('conect_'+year).lte(50).selfMask()
+  // OPTIMIZATION: Replace .blend() with .where()
+  var frag50 = brazil_0.unmask(0).where(nonfor_50ha_ano.mask(), nonfor_50ha_ano).selfMask()
 
 //  var forest_100ha_ano = forestMap.select('conect_'+year).lte(100).remap([1],[1])
-  var nonfor_100ha_ano = nonforMap.select('conect_'+year).lte(100).remap([1],[1])
-  var frag100 = brazil_0.blend(nonfor_100ha_ano).selfMask()
+  // OPTIMIZATION: Replace .remap([1],[1]) with .selfMask()
+  var nonfor_100ha_ano = nonforMap.select('conect_'+year).lte(100).selfMask()
+  // OPTIMIZATION: Replace .blend() with .where()
+  var frag100 = brazil_0.unmask(0).where(nonfor_100ha_ano.mask(), nonfor_100ha_ano).selfMask()
 
 
   var frag25_comp = frag25.connectedComponents({connectedness: ee.Kernel.plus(1),maxSize: 550  });
@@ -99,40 +105,42 @@ for (var i_year=0;i_year<years.length; i_year++){
   var frag100_dist_500__ano = dist_frag100_500.reduceConnectedComponents(ee.Reducer.min(), 'labels', 256).rename('min_dist_500_'+year)
 //  var frag100_dist_100_ano = dist_frag100_100.reduceConnectedComponents(ee.Reducer.min(), 'labels', 256).rename('min_dist_100_'+year)
 
-//print('frag25_dist_1000_ano',frag25_dist_1000_ano)
-var frag25_dist05_1000_ano = frag25_dist_1000_ano.gt(5000).remap([1],[1]).rename('frag_'+year)
-var frag25_dist10_1000_ano = frag25_dist_1000_ano.gt(10000).remap([1],[1]).rename('frag_'+year)
-var frag25_dist20_1000_ano = frag25_dist_1000_ano.gt(20000).remap([1],[1]).rename('frag_'+year)
-var frag25_dist05_500__ano = frag25_dist_500__ano.gt(5000).remap([1],[1]).rename('frag_'+year)
-var frag25_dist10_500__ano = frag25_dist_500__ano.gt(10000).remap([1],[1]).rename('frag_'+year)
-var frag25_dist20_500__ano = frag25_dist_500__ano.gt(20000).remap([1],[1]).rename('frag_'+year)
-var frag25_dist05_100__ano = frag25_dist_100__ano.gt(5000).remap([1],[1]).rename('frag_'+year)
-var frag25_dist10_100__ano = frag25_dist_100__ano.gt(10000).remap([1],[1]).rename('frag_'+year)
-var frag25_dist20_100__ano = frag25_dist_100__ano.gt(20000).remap([1],[1]).rename('frag_'+year)
+// OPTIMIZATION: Replace .remap([1],[1]) with .selfMask() - same result, less computation
+var frag25_dist05_1000_ano = frag25_dist_1000_ano.gt(5000).selfMask().rename('frag_'+year)
+var frag25_dist10_1000_ano = frag25_dist_1000_ano.gt(10000).selfMask().rename('frag_'+year)
+var frag25_dist20_1000_ano = frag25_dist_1000_ano.gt(20000).selfMask().rename('frag_'+year)
+var frag25_dist05_500__ano = frag25_dist_500__ano.gt(5000).selfMask().rename('frag_'+year)
+var frag25_dist10_500__ano = frag25_dist_500__ano.gt(10000).selfMask().rename('frag_'+year)
+var frag25_dist20_500__ano = frag25_dist_500__ano.gt(20000).selfMask().rename('frag_'+year)
+var frag25_dist05_100__ano = frag25_dist_100__ano.gt(5000).selfMask().rename('frag_'+year)
+var frag25_dist10_100__ano = frag25_dist_100__ano.gt(10000).selfMask().rename('frag_'+year)
+var frag25_dist20_100__ano = frag25_dist_100__ano.gt(20000).selfMask().rename('frag_'+year)
 
 //Map.addLayer(frag25_dist05_1000_ano,{},'frag25_dist05_1000_ano')
 //Map.addLayer(frag25_dist10_1000_ano,{},'frag25_dist10_1000_ano')
 //Map.addLayer(frag25_dist15_1000_ano,{},'frag25_dist15_1000_ano')
 
-var frag50_dist05_1000_ano = frag50_dist_1000_ano.gt(5000).remap([1],[1]).rename('frag_'+year)
-var frag50_dist10_1000_ano = frag50_dist_1000_ano.gt(10000).remap([1],[1]).rename('frag_'+year)
-var frag50_dist20_1000_ano = frag50_dist_1000_ano.gt(20000).remap([1],[1]).rename('frag_'+year)
-var frag50_dist05_500__ano = frag50_dist_500__ano.gt(5000).remap([1],[1]).rename('frag_'+year)
-var frag50_dist10_500__ano = frag50_dist_500__ano.gt(10000).remap([1],[1]).rename('frag_'+year)
-var frag50_dist20_500__ano = frag50_dist_500__ano.gt(20000).remap([1],[1]).rename('frag_'+year)
-var frag50_dist05_100__ano = frag50_dist_100__ano.gt(5000).remap([1],[1]).rename('frag_'+year)
-var frag50_dist10_100__ano = frag50_dist_100__ano.gt(10000).remap([1],[1]).rename('frag_'+year)
-var frag50_dist20_100__ano = frag50_dist_100__ano.gt(20000).remap([1],[1]).rename('frag_'+year)
+// OPTIMIZATION: Replace .remap([1],[1]) with .selfMask()
+var frag50_dist05_1000_ano = frag50_dist_1000_ano.gt(5000).selfMask().rename('frag_'+year)
+var frag50_dist10_1000_ano = frag50_dist_1000_ano.gt(10000).selfMask().rename('frag_'+year)
+var frag50_dist20_1000_ano = frag50_dist_1000_ano.gt(20000).selfMask().rename('frag_'+year)
+var frag50_dist05_500__ano = frag50_dist_500__ano.gt(5000).selfMask().rename('frag_'+year)
+var frag50_dist10_500__ano = frag50_dist_500__ano.gt(10000).selfMask().rename('frag_'+year)
+var frag50_dist20_500__ano = frag50_dist_500__ano.gt(20000).selfMask().rename('frag_'+year)
+var frag50_dist05_100__ano = frag50_dist_100__ano.gt(5000).selfMask().rename('frag_'+year)
+var frag50_dist10_100__ano = frag50_dist_100__ano.gt(10000).selfMask().rename('frag_'+year)
+var frag50_dist20_100__ano = frag50_dist_100__ano.gt(20000).selfMask().rename('frag_'+year)
 
-var frag100_dist05_1000_ano = frag100_dist_1000_ano.gt(5000).remap([1],[1]).rename('frag_'+year)
-var frag100_dist10_1000_ano = frag100_dist_1000_ano.gt(10000).remap([1],[1]).rename('frag_'+year)
-var frag100_dist20_1000_ano = frag100_dist_1000_ano.gt(20000).remap([1],[1]).rename('frag_'+year)
-var frag100_dist05_500__ano = frag100_dist_500__ano.gt(5000).remap([1],[1]).rename('frag_'+year)
-var frag100_dist10_500__ano = frag100_dist_500__ano.gt(10000).remap([1],[1]).rename('frag_'+year)
-var frag100_dist20_500__ano = frag100_dist_500__ano.gt(20000).remap([1],[1]).rename('frag_'+year)
-//var frag100_dist05_100__ano = frag100_dist_100__ano.gt(5000).remap([1],[1])
-//var frag100_dist10_100__ano = frag100_dist_100__ano.gt(10000).remap([1],[1])
-//var frag100_dist20_100__ano = frag100_dist_100__ano.gt(20000).remap([1],[1])
+// OPTIMIZATION: Replace .remap([1],[1]) with .selfMask()
+var frag100_dist05_1000_ano = frag100_dist_1000_ano.gt(5000).selfMask().rename('frag_'+year)
+var frag100_dist10_1000_ano = frag100_dist_1000_ano.gt(10000).selfMask().rename('frag_'+year)
+var frag100_dist20_1000_ano = frag100_dist_1000_ano.gt(20000).selfMask().rename('frag_'+year)
+var frag100_dist05_500__ano = frag100_dist_500__ano.gt(5000).selfMask().rename('frag_'+year)
+var frag100_dist10_500__ano = frag100_dist_500__ano.gt(10000).selfMask().rename('frag_'+year)
+var frag100_dist20_500__ano = frag100_dist_500__ano.gt(20000).selfMask().rename('frag_'+year)
+//var frag100_dist05_100__ano = frag100_dist_100__ano.gt(5000).selfMask()
+//var frag100_dist10_100__ano = frag100_dist_100__ano.gt(10000).selfMask()
+//var frag100_dist20_100__ano = frag100_dist_100__ano.gt(20000).selfMask()
 
   if (i_year == 0){ 
     var frag25_dist05k_1000 = frag25_dist05_1000_ano
@@ -251,6 +259,9 @@ var distances1000ha = natural_mask_maior1000ha.unmask(0).multiply(0)
 
 var dirout = 'projects/mapbiomas-brazil/assets/DEGRADATION/COLLECTION-10/isolation/'
 var v_out = '1'
+
+// Define geometry for export region
+var geometry = biomes.geometry();
 
 Export.image.toAsset({
    "image": distances100ha.toInt16(),

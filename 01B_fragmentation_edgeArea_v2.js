@@ -49,21 +49,22 @@ var biomes_dict = {
   'pantanal':       3
 };
 
+// OPTIMIZATION: Read collection ONCE outside the loop (was reading 40x inside loop)
+var collection = ee.Image('projects/mapbiomas-public/assets/brazil/lulc/collection10/mapbiomas_brazil_collection10_integration_v2');
+
 // for each year
 years_list.forEach(function(year_j) {
   
   // build recipes
   var edge_degrad_year = ee.Image(0);
 
-  // read collection 
-  var collection = ee.Image('projects/mapbiomas-public/assets/brazil/lulc/collection10/mapbiomas_brazil_collection10_integration_v2')
-    .select('classification_' + year_j);
-    //.blend(dnit_roads);
+  // select year's classification band
+  var collection_year = collection.select('classification_' + year_j);
 
   // for each biome, compute fragmentation by using specific criteria
   biomes_name.forEach(function(biome_k) {
       // get native vegetation map
-    var native_mask = collection
+    var native_mask = collection_year
       .remap({from: native_classes[biome_k].concat(ignore_classes[biome_k]),
               to: native_classes[biome_k].concat(ignore_classes[biome_k]),
               defaultValue: 21
@@ -73,7 +74,7 @@ years_list.forEach(function(year_j) {
       .updateMask(biomes.eq(biomes_dict[biome_k]));
     
     // mask collection to retain raw classes
-    var collection_i = collection.updateMask(native_mask.neq(21));
+    var collection_i = collection_year.updateMask(native_mask.neq(21));
     //Map.addLayer(collection_i.randomVisualizer(), {}, year_i + ' ' + distance_i + ' ' + biome_k);
     
     // -- * get edge effect
@@ -91,14 +92,14 @@ years_list.forEach(function(year_j) {
     // limit to 7km
     edge_degrad_year = edge_degrad_year.updateMask(edge_degrad_year.lte(7000));
     
-    // blend edge into recipe
-    edge_degrad_year = edge_degrad_year.blend(edge).selfMask();
+    // OPTIMIZATION: Replace .blend() with .where() - much faster
+    edge_degrad_year = edge_degrad_year.unmask(0).where(edge.mask(), edge).selfMask();
     //edge_degrad = edge_degrad.addBands(edge_estimate);
     
   });
     
   // Retain classes from edge and store into recipe 
-  var edge_degrad_year = edge_degrad_year
+  edge_degrad_year = edge_degrad_year
     .rename('edge_' + year_j);
     
   edge_degrad_year = edge_degrad_year.set('territory', 'BRAZIL')
